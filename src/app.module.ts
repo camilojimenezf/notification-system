@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { NotificationModule } from './notification/notification.module';
 import { UserModule } from './user/user.module';
 import { env } from './config/env';
+import { SeedModule } from './seed/seed.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { env } from './config/env';
     }),
     NotificationModule,
     UserModule,
+    SeedModule,
   ],
   controllers: [AppController],
   providers: [AppService],
