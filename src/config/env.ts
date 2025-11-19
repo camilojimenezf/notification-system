@@ -5,9 +5,9 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'staging', 'test'])
     .default('development'),
-  PORT: z.number({ coerce: true }).default(3000),
+  PORT: z.coerce.number().default(3000),
   DB_HOST: z.string(),
-  DB_PORT: z.number({ coerce: true }),
+  DB_PORT: z.coerce.number(),
   DB_NAME: z.string(),
   DB_USERNAME: z.string(),
   DB_PASSWORD: z.string(),
@@ -33,7 +33,7 @@ function validateEnv(): EnvConfig {
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.error('❌ Invalid environment variables:', error.errors);
+      console.error('❌ Invalid environment variables:', error.message);
     }
     throw new Error('Invalid environment variables');
   }

@@ -11,27 +11,34 @@ import { ChannelAdapterFactory } from './factories/channel-adapter.factory';
 import { NotificationTemplateEntity } from './domain/entities/notification-template.entity';
 import { NotificationTemplateChannelEntity } from './domain/entities/notification-template-channel.entity';
 import { ChannelEntity } from './domain/entities/channel.entity';
-import { UserService } from 'src/user/user.service';
+import { UserModule } from '../user/user.module';
+import { NotificationEventRepository } from './infrastructure/repositories/notification-event.repository';
+import { NotificationTemplateRepository } from './infrastructure/repositories/notification-template.repository';
+import { NotificationEventEntity } from './domain/entities/notification-event.entity';
 
 @Module({
   controllers: [NotificationController],
   imports: [
     TypeOrmModule.forFeature([
       NotificationTemplateEntity,
+      NotificationEventEntity,
       NotificationTemplateChannelEntity,
       ChannelEntity,
     ]),
-    UserService,
+    UserModule,
   ],
   providers: [
     NotificationService,
     EmailChannel,
+    NotificationEventRepository,
+    NotificationTemplateRepository,
     {
       provide: SendGridEmailProvider,
       useFactory: () =>
         new SendGridEmailProvider({
-          apiKey: process.env.SENDGRID_API_KEY!,
-          from: 'no-reply@yourdomain.com',
+          apiKey:
+            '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', // TODO: use env vars
+          from: 'camilob270@gmail.com',
         }),
     },
 
@@ -63,5 +70,6 @@ import { UserService } from 'src/user/user.service';
       ],
     },
   ],
+  exports: [TypeOrmModule, NotificationService],
 })
 export class NotificationModule {}
