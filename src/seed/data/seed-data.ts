@@ -139,7 +139,7 @@ export const SEED_USER_CONTACT_INFO: IUserContactInfoSeed[] = [
   {
     id: '4af0e87d-d165-4efc-90c3-d73d7046f55e',
     userId: USER_IDS.CAMILO,
-    email: 'camilo@example.com',
+    email: 'camilob270@gmail.com',
     firstname: 'Camilo',
     lastname: 'Jiménez',
     phone: '+56911111111',

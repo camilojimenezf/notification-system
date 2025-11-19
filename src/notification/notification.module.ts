@@ -11,10 +11,12 @@ import { ChannelAdapterFactory } from './factories/channel-adapter.factory';
 import { NotificationTemplateEntity } from './domain/entities/notification-template.entity';
 import { NotificationTemplateChannelEntity } from './domain/entities/notification-template-channel.entity';
 import { ChannelEntity } from './domain/entities/channel.entity';
-import { UserModule } from '../user/user.module';
 import { NotificationEventRepository } from './infrastructure/repositories/notification-event.repository';
 import { NotificationTemplateRepository } from './infrastructure/repositories/notification-template.repository';
 import { NotificationEventEntity } from './domain/entities/notification-event.entity';
+
+import { env } from '../config/env';
+import { UserModule } from '../user/user.module';
 
 @Module({
   controllers: [NotificationController],
@@ -36,9 +38,8 @@ import { NotificationEventEntity } from './domain/entities/notification-event.en
       provide: SendGridEmailProvider,
       useFactory: () =>
         new SendGridEmailProvider({
-          apiKey:
-            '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', // TODO: use env vars
-          from: 'camilob270@gmail.com',
+          apiKey: env.SENDGRID_API_KEY,
+          from: env.EMAIL_SENDER,
         }),
     },
 

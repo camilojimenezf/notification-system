@@ -17,6 +17,7 @@ import {
   SEED_NOTIFICATION_TEMPLATES,
   SEED_NOTIFICATION_TEMPLATE_CHANNELS,
 } from './data/seed-data';
+import { NotificationEventEntity } from 'src/notification/domain/entities/notification-event.entity';
 
 @Injectable()
 export class SeedService {
@@ -33,6 +34,9 @@ export class SeedService {
 
     @InjectRepository(NotificationTemplateChannelEntity)
     private readonly templateChannelRepo: Repository<NotificationTemplateChannelEntity>,
+
+    @InjectRepository(NotificationEventEntity)
+    private readonly eventRepo: Repository<NotificationEventEntity>,
 
     @InjectRepository(UserContactInfoEntity)
     private readonly contactRepo: Repository<UserContactInfoEntity>,
@@ -80,11 +84,12 @@ export class SeedService {
   /* ------------------------------------------------------------------------ */
 
   private async deleteTables() {
-    await this.templateChannelRepo.delete({});
-    await this.templateRepo.delete({});
-    await this.channelRepo.delete({});
-    await this.contactRepo.delete({});
-    await this.deviceRepo.delete({});
+    await this.eventRepo.deleteAll();
+    await this.templateChannelRepo.deleteAll();
+    await this.templateRepo.deleteAll();
+    await this.channelRepo.deleteAll();
+    await this.contactRepo.deleteAll();
+    await this.deviceRepo.deleteAll();
   }
 
   /* ------------------------------------------------------------------------ */

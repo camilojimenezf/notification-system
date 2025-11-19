@@ -11,6 +11,8 @@ const envSchema = z.object({
   DB_NAME: z.string(),
   DB_USERNAME: z.string(),
   DB_PASSWORD: z.string(),
+  SENDGRID_API_KEY: z.string(),
+  EMAIL_SENDER: z.string(),
   DB_SSL: z.boolean().default(false),
 });
 
@@ -29,6 +31,8 @@ function validateEnv(): EnvConfig {
       DB_USERNAME: process.env.DB_USERNAME,
       DB_PASSWORD: process.env.DB_PASSWORD,
       DB_SSL: process.env.DB_SSL === 'true',
+      SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+      EMAIL_SENDER: process.env.EMAIL_SENDER,
       TEST_USER_PASSWORD: process.env.TEST_USER_PASSWORD,
     });
   } catch (error) {
