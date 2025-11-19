@@ -1,11 +1,28 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { NotificationModule } from './notification/notification.module';
 import { UserModule } from './user/user.module';
+import { env } from './config/env';
 
 @Module({
-  imports: [NotificationModule, UserModule],
+  imports: [
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: env.DB_HOST,
+      port: env.DB_PORT,
+      database: env.DB_NAME,
+      username: env.DB_USERNAME,
+      password: env.DB_PASSWORD,
+      autoLoadEntities: true,
+      synchronize: true,
+      ssl: env.DB_SSL ? { rejectUnauthorized: false } : false,
+    }),
+    NotificationModule,
+    UserModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

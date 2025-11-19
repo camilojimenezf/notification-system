@@ -1,7 +1,7 @@
 import { ChannelType } from '../enums/channel.enum';
 import { NotificationPayload } from '../interfaces/notification-payload.interface';
-import { UserDeviceInfo } from '../../../user/entities/user-device-info.interface';
-import { UserContactInfo } from '../../../user/entities/user-contact-info.interface';
+import { UserDeviceInfoEntity } from '../../../user/entities/user-device-info.entity';
+import { UserContactInfoEntity } from '../../../user/entities/user-contact-info.entity';
 
 export abstract class Channel {
   readonly type: ChannelType;
@@ -11,7 +11,7 @@ export abstract class Channel {
   }
 
   abstract send(
-    userId: UserContactInfo | UserDeviceInfo,
+    userOrDevices: UserContactInfoEntity | UserDeviceInfoEntity[],
     payload: NotificationPayload,
-  ): Promise<void>;
+  ): Promise<void | string>;
 }
