@@ -17,9 +17,11 @@ import { NotificationEventEntity } from './domain/entities/notification-event.en
 
 import { env } from '../config/env';
 import { UserModule } from '../user/user.module';
+import { NotificationChannelController } from './notification-channel.controller';
+import { NotificationChannelService } from './notification-channel.service';
 
 @Module({
-  controllers: [NotificationController],
+  controllers: [NotificationController, NotificationChannelController],
   imports: [
     TypeOrmModule.forFeature([
       NotificationTemplateEntity,
@@ -31,6 +33,7 @@ import { UserModule } from '../user/user.module';
   ],
   providers: [
     NotificationService,
+    NotificationChannelService,
     EmailChannel,
     NotificationEventRepository,
     NotificationTemplateRepository,
