@@ -12,6 +12,9 @@ import { NotificationTemplateRepository } from './infrastructure/repositories/no
 import { NotificationEventRepository } from './infrastructure/repositories/notification-event.repository';
 import { NotificationTemplateEntity } from './domain/entities/notification-template.entity';
 import { ChannelEntity } from './domain/entities/channel.entity';
+import { NotificationEventEntity } from './domain/entities/notification-event.entity';
+import { UserContactInfoEntity } from '../user/entities/user-contact-info.entity';
+import { UserDeviceInfoEntity } from '../user/entities/user-device-info.entity';
 
 @Injectable()
 export class NotificationService {
@@ -72,26 +75,9 @@ export class NotificationService {
     // 7. Send via channels (parallel)
     //
     await Promise.all(
-      events.map(async (event) => {
-        try {
-          const channelAdapter = this.channelFactory.get(event.channel.type);
-
-          const userPayload =
-            event.channel.type === ChannelType.PUSH_APNS ||
-            event.channel.type === ChannelType.PUSH_FCM
-              ? devices
-              : contact;
-
-          const providerId = await channelAdapter.send(userPayload, payload);
-          await this.eventRepo.markSuccess(event.id, providerId ?? '');
-        } catch (err) {
-          this.logger.error(`Failed sending via ${event.channel.type}: ` + err);
-          await this.eventRepo.markFailure(
-            event.id,
-            err.message ?? String(err),
-          );
-        }
-      }),
+      events.map((event) =>
+        this.deliverEvent(event, payload, contact, devices),
+      ),
     );
   }
 
@@ -127,7 +113,7 @@ export class NotificationService {
     const windowMinutes = 10; // configurable later
 
     for (const channel of channels) {
-      const dedupKey = `${templateId}:${userId}:${channel.name}`;
+      const dedupKey = `${templateId}:${userId}:${channel.name.toLowerCase()}`;
 
       const recent = await this.eventRepo.findRecentByDedupKey(
         dedupKey,
@@ -150,7 +136,9 @@ export class NotificationService {
     const templateId = template.id;
 
     const channelIds = channels.map((c) => c.id);
-    const dedupKeys = channels.map((c) => `${templateId}:${userId}:${c.type}`);
+    const dedupKeys = channels.map(
+      (c) => `${templateId}:${userId}:${c.type.toLowerCase()}`,
+    );
 
     return this.eventRepo.createEvents({
       template: await this.templateRepo.findTemplateById(templateId),
@@ -186,5 +174,48 @@ export class NotificationService {
       const value = variables[(key as string).trim()];
       return value !== undefined ? String(value) : '';
     });
+  }
+
+  private async deliverEvent(
+    event: NotificationEventEntity,
+    payload: NotificationPayload,
+    contact: UserContactInfoEntity,
+    devices: UserDeviceInfoEntity[],
+  ): Promise<void> {
+    const channelType = event.channel.type;
+
+    const target =
+      channelType === ChannelType.PUSH_APNS ||
+      channelType === ChannelType.PUSH_FCM
+        ? devices
+        : contact;
+
+    const channelAdapter = this.channelFactory.get(channelType);
+
+    const maxRetries = 3;
+    const baseDelay = 300; // ms
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const providerId = await channelAdapter.send(target, payload);
+        await this.eventRepo.markSuccess(event.id, providerId ?? '');
+        return;
+      } catch (err) {
+        this.logger.error(
+          `[${channelType}] delivery failed attempt ${attempt}: ${err}`,
+        );
+
+        if (attempt === maxRetries) {
+          await this.eventRepo.markFailure(
+            event.id,
+            err.message ?? String(err),
+          );
+          return;
+        }
+
+        const delay = baseDelay * Math.pow(2, attempt - 1);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
   }
 }

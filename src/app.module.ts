@@ -21,6 +21,7 @@ import { PaymentModule } from './payment/payment.module';
       autoLoadEntities: true,
       synchronize: true,
       ssl: env.DB_SSL ? { rejectUnauthorized: false } : false,
+      useUTC: true,
     }),
     NotificationModule,
     UserModule,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Raw, In } from 'typeorm';
+import { Repository, In, MoreThanOrEqual } from 'typeorm';
 import { NotificationEventEntity } from '../../domain/entities/notification-event.entity';
 import { NotificationEventState } from '../../domain/enums/notification-event.enum';
 import { NotificationTemplateEntity } from '../../domain/entities/notification-template.entity';
@@ -49,15 +49,15 @@ export class NotificationEventRepository {
     dedupKey: string,
     windowMinutes: number,
   ): Promise<NotificationEventEntity | null> {
-    const sinceDate = new Date(Date.now() - windowMinutes * 60 * 1000);
+    const now = new Date();
+    const sinceDate = new Date(now.getTime() - windowMinutes * 60 * 1000);
 
     return this.eventRepo.findOne({
       where: {
         dedupKey,
-        createdAt: Raw((alias) => `${alias} > :since`, { since: sinceDate }),
+        createdAt: MoreThanOrEqual(sinceDate),
       },
       order: { createdAt: 'DESC' },
-      relations: ['template', 'channel'],
     });
   }
 
