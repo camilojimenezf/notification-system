@@ -8,7 +8,7 @@ interface PaymentSuccessContext {
 }
 
 export class PaymentSuccessNotification extends NotificationTemplate {
-  readonly templateName = 'payment_success';
+  readonly templateName = 'payment_success'; // This name should be user in DB (notification_template) to customize template
   readonly defaultTitle = 'Pago exitoso';
   readonly defaultMessage = '';
 

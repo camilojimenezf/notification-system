@@ -76,6 +76,12 @@ export const SEED_CHANNELS: IChannelSeed[] = [
     type: ChannelType.SMS,
     active: false,
   },
+  {
+    id: '4b69d79f-7ac6-4ae8-9fe4-42bb08d74111',
+    name: 'TEST',
+    type: ChannelType.TEST,
+    active: true,
+  },
 ];
 
 /* ---------------------------- NOTIFICATION TEMPLATES ---------------------- */
@@ -83,7 +89,7 @@ export const SEED_CHANNELS: IChannelSeed[] = [
 export const SEED_NOTIFICATION_TEMPLATES: INotificationTemplateSeed[] = [
   {
     id: 'bd015091-76b4-44eb-bf17-9cc3214a9bb1',
-    name: 'PaymentSuccessNotification',
+    name: 'payment_success',
     title: 'Your payment {{orderId}} was successful',
     message:
       'Hi {{firstname}}, we received your payment of ${{amount}}. Thank you!',
@@ -92,7 +98,7 @@ export const SEED_NOTIFICATION_TEMPLATES: INotificationTemplateSeed[] = [
   },
   {
     id: '1b54126f-98ac-4e90-bf95-62a64e12412a',
-    name: 'WelcomeNotification',
+    name: 'welcome_notification',
     title: 'Welcome, {{firstname}}!',
     message: 'Your account was successfully created.',
     userId: USER_IDS.CAMILO,
@@ -104,7 +110,7 @@ export const SEED_NOTIFICATION_TEMPLATES: INotificationTemplateSeed[] = [
 
 export const SEED_NOTIFICATION_TEMPLATE_CHANNELS: INotificationTemplateChannelSeed[] =
   [
-    // PaymentSuccessNotification → Email + FCM + APNS
+    // PaymentSuccessNotification → Email + Test
     {
       id: 'f3fcd186-e5ea-41db-a6ff-bfb1bb044d3d',
       templateId: 'bd015091-76b4-44eb-bf17-9cc3214a9bb1',
@@ -112,15 +118,9 @@ export const SEED_NOTIFICATION_TEMPLATE_CHANNELS: INotificationTemplateChannelSe
       enabled: true,
     },
     {
-      id: '711afeab-f9a5-4a9e-a8fe-516153b2e0cc',
+      id: '67f3c607-4b6b-476c-96be-facb1f2234eb',
       templateId: 'bd015091-76b4-44eb-bf17-9cc3214a9bb1',
-      channelId: '7ac72e6d-5035-4e24-b44f-b02d3fdc7a72', // fcm
-      enabled: true,
-    },
-    {
-      id: '67f3c607-5a7a-476c-96be-facb1f4cf4eb',
-      templateId: 'bd015091-76b4-44eb-bf17-9cc3214a9bb1',
-      channelId: '5b46071a-1862-4a25-b40a-1613f6bf7289', // apns
+      channelId: '4b69d79f-7ac6-4ae8-9fe4-42bb08d74111', // test
       enabled: true,
     },
 

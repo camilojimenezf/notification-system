@@ -50,6 +50,8 @@ export class NotificationService {
     //
     const enabledChannels = await this.resolveChannels(template);
 
+    console.log({ channels: enabledChannels.map((c) => c.name) });
+
     if (enabledChannels.length === 0) {
       this.logger.warn(`Template ${templateName} has no enabled channels`);
       return;

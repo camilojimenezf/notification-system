@@ -21,6 +21,8 @@ import { NotificationChannelController } from './notification-channel.controller
 import { NotificationChannelService } from './notification-channel.service';
 import { NotificationEventController } from './notification-event.controller';
 import { NotificationEventService } from './notification-event.service';
+import { TestChannel } from './infrastructure/channels/test.channel';
+import { TestChannelProvider } from './infrastructure/providers/test-channel.provider';
 
 @Module({
   controllers: [
@@ -42,6 +44,7 @@ import { NotificationEventService } from './notification-event.service';
     NotificationChannelService,
     NotificationEventService,
     EmailChannel,
+    TestChannel,
     NotificationEventRepository,
     NotificationTemplateRepository,
     {
@@ -52,11 +55,15 @@ import { NotificationEventService } from './notification-event.service';
           from: env.EMAIL_SENDER,
         }),
     },
-
+    {
+      provide: TestChannelProvider,
+      useFactory: () => new TestChannelProvider(),
+    },
     {
       provide: ChannelAdapterFactory,
       useFactory: (
         email: EmailChannel,
+        test: TestChannel,
         // sms: SmsChannel,
         // slack: SlackChannel,
         // whatsapp: WhatsAppChannel,
@@ -65,6 +72,7 @@ import { NotificationEventService } from './notification-event.service';
       ) =>
         new ChannelAdapterFactory([
           email,
+          test,
           // sms,
           // slack,
           // whatsapp,
@@ -73,6 +81,7 @@ import { NotificationEventService } from './notification-event.service';
         ]),
       inject: [
         EmailChannel,
+        TestChannel,
         // SmsChannel,
         // SlackChannel,
         // WhatsAppChannel,
